@@ -34,6 +34,19 @@ function extractLabelArray(raw: unknown): string[] {
 }
 
 const CONVERSATION_STATUS = z.enum(['open', 'resolved', 'pending', 'snoozed']);
+// The `sort_by` values ConversationFinder accepts (its legacy aliases are left out).
+const CONVERSATION_SORT = z.enum([
+  'last_activity_at_desc',
+  'last_activity_at_asc',
+  'created_at_desc',
+  'created_at_asc',
+  'priority_desc',
+  'priority_asc',
+  'waiting_since_asc',
+  'waiting_since_desc',
+  'priority_desc_created_at_asc',
+  'unread',
+]);
 
 export const coreTools = [
   defineTool({
@@ -50,6 +63,10 @@ export const coreTools = [
       labels: z.array(z.string()).optional(),
       team_id: z.number().int().optional(),
       query: z.string().optional().describe('Full-text search over message content'),
+      sort_by: CONVERSATION_SORT.optional().describe(
+        'Order of the page. Defaults to last_activity_at_desc. waiting_since_asc lists who has waited longest for a reply ' +
+          'first; priority_desc puts urgent conversations first.',
+      ),
       page: z.number().int().min(1).optional(),
     }),
     outputSchema: z
